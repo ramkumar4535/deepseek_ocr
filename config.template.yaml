@@ -1,0 +1,117 @@
+# Document Processing Pipeline Configuration Template
+# Copy this file to config.yaml and fill in your actual credentials
+# IMPORTANT: Never commit config.yaml with real credentials to version control
+
+# SFTP Configuration - REQUIRED
+sftp:
+  host: "YOUR_SFTP_SERVER_HOST"           # e.g., "sftp.example.com"
+  port: 22
+  username: "YOUR_SFTP_USERNAME"          # Your SFTP username
+  password: "YOUR_SFTP_PASSWORD"          # Your SFTP password
+  # Alternative: Use SSH key instead of password
+  # private_key_path: "/path/to/your/private/key"
+  remote_folder: "/rajesh/"               # Remote folder to monitor
+  local_temp_folder: "./temp_downloads/"  # Local temporary download folder
+  polling_interval_minutes: 5             # Check for new files every 5 minutes
+  connection_timeout: 30                  # Connection timeout in seconds
+  max_retries: 3                         # Max connection retry attempts
+
+# DeepSeek OCR Configuration
+deepseek_ocr:
+  api_base_url: "http://localhost:8000"   # DeepSeek OCR API URL (from Docker)
+  timeout_seconds: 300                    # OCR processing timeout
+  max_retries: 3                         # Max retry attempts for OCR
+  retry_delay_seconds: 5                 # Delay between retries
+  # Gundaram model configuration (optimized for document processing)
+  model_config:
+    base_size: 1024
+    image_size: 640
+    crop_mode: true
+    prompt: '<image>\n<|grounding|>Convert the document to markdown.'
+
+# Google Gemini Configuration - REQUIRED
+gemini:
+  api_key: "YOUR_GEMINI_API_KEY"          # Get from Google AI Studio
+  model: "gemini-2.0-flash-exp"           # Gemini Flash 2.5 model
+  timeout_seconds: 60                     # API timeout
+  max_retries: 3                         # Max retry attempts
+  retry_delay_seconds: 2                 # Delay between retries
+  max_tokens: 8192                       # Maximum output tokens
+  temperature: 0.1                       # Low temperature for consistent output
+
+# Processing Configuration
+processing:
+  max_concurrent_files: 5                 # Process up to 5 files simultaneously
+  supported_extensions: [".pdf", ".png", ".jpg", ".jpeg"]  # Supported file types
+  output_folder: "./processed_output/"    # Where to save processed files
+  
+# File Tracking Configuration
+file_tracking:
+  database_path: "./processed_files.db"   # SQLite database for tracking
+  backup_processed_files: true           # Keep backup of processed file list
+  cleanup_temp_files: true               # Clean up temporary downloads
+  max_file_age_days: 30                  # Don't reprocess files older than 30 days
+
+# Logging Configuration
+logging:
+  level: "INFO"                          # DEBUG, INFO, WARNING, ERROR, CRITICAL
+  log_file: "./pipeline.log"             # Main log file
+  max_log_size_mb: 100                   # Rotate logs when they exceed 100MB
+  backup_count: 5                        # Keep 5 backup log files
+  console_output: true                   # Also log to console
+  
+# Error Handling Configuration
+error_handling:
+  max_file_retries: 3                    # Retry failed files up to 3 times
+  retry_delay_minutes: 10                # Wait 10 minutes between retries
+  continue_on_error: true                # Continue processing other files if one fails
+  save_failed_files_list: true          # Save list of failed files
+  failed_files_log: "./failed_files.log" # Log file for failed files
+
+# Performance Tuning
+performance:
+  chunk_size_bytes: 8192                 # File transfer chunk size
+  connection_pool_size: 10               # HTTP connection pool size
+  enable_compression: true               # Enable compression for transfers
+  prefetch_files: true                   # Prefetch file information
+
+# Security Settings (Optional)
+security:
+  verify_ssl_certificates: true         # Verify SSL certificates for HTTPS
+  max_file_size_mb: 100                 # Maximum file size to process (100MB)
+  allowed_file_types: [".pdf", ".png", ".jpg", ".jpeg"]  # Allowed file extensions
+  scan_for_malware: false               # Enable malware scanning (requires additional setup)
+
+# Notification Settings (Optional - for future extension)
+notifications:
+  enabled: false                        # Enable notifications
+  email:
+    smtp_server: "smtp.gmail.com"
+    smtp_port: 587
+    username: "your-email@gmail.com"
+    password: "your-app-password"
+    recipients: ["admin@example.com"]
+  webhook:
+    url: "https://hooks.slack.com/services/YOUR/WEBHOOK/URL"
+    enabled: false
+
+# Advanced Configuration (Optional)
+advanced:
+  # Custom prompts for different document types
+  custom_prompts:
+    invoice: '<image>\n<|grounding|>Extract invoice information and convert to markdown with structured data.'
+    contract: '<image>\n<|grounding|>Extract contract terms and convert to markdown with key clauses highlighted.'
+    report: '<image>\n<|grounding|>Extract report content and convert to markdown preserving structure and data.'
+  
+  # Document type detection keywords
+  document_type_keywords:
+    invoice: ["invoice", "bill", "payment", "due date", "total amount"]
+    contract: ["contract", "agreement", "terms", "party", "whereas"]
+    report: ["report", "analysis", "findings", "conclusion", "summary"]
+  
+  # Processing optimization
+  optimization:
+    enable_caching: true                # Cache OCR results
+    cache_duration_hours: 24           # Cache duration
+    parallel_api_calls: true           # Make parallel API calls when possible
+    batch_size: 10                     # Batch size for bulk operations

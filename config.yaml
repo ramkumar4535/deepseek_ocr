@@ -1,0 +1,74 @@
+# Document Processing Pipeline Configuration
+# IMPORTANT: Never commit this file with real credentials to version control
+
+# SFTP Configuration
+sftp:
+  host: "your-sftp-server.com"
+  port: 22
+  username: "your-username"
+  password: "your-password"  # Consider using key-based auth instead
+  # private_key_path: "/path/to/private/key"  # Alternative to password
+  remote_folder: "/rajesh/"
+  local_temp_folder: "./temp_downloads/"
+  polling_interval_minutes: 5
+  connection_timeout: 30
+  max_retries: 3
+
+# DeepSeek OCR Configuration
+deepseek_ocr:
+  api_base_url: "http://localhost:8000"
+  timeout_seconds: 300
+  max_retries: 3
+  retry_delay_seconds: 5
+  # Use Gundaram model configuration
+  model_config:
+    base_size: 1024
+    image_size: 640
+    crop_mode: true
+    prompt: '<image>\n<|grounding|>Convert the document to markdown.'
+
+# Google Gemini Configuration
+gemini:
+  api_key: "your-gemini-api-key"
+  model: "gemini-2.0-flash-exp"  # Gemini Flash 2.5
+  timeout_seconds: 60
+  max_retries: 3
+  retry_delay_seconds: 2
+  max_tokens: 8192
+  temperature: 0.1
+
+# Processing Configuration
+processing:
+  max_concurrent_files: 5
+  supported_extensions: [".pdf", ".png", ".jpg", ".jpeg"]
+  output_folder: "./processed_output/"
+  
+# File Tracking
+file_tracking:
+  database_path: "./processed_files.db"
+  backup_processed_files: true
+  cleanup_temp_files: true
+  max_file_age_days: 30  # Files older than this won't be reprocessed
+
+# Logging Configuration
+logging:
+  level: "INFO"  # DEBUG, INFO, WARNING, ERROR, CRITICAL
+  log_file: "./pipeline.log"
+  max_log_size_mb: 100
+  backup_count: 5
+  console_output: true
+  
+# Error Handling
+error_handling:
+  max_file_retries: 3
+  retry_delay_minutes: 10
+  continue_on_error: true  # Continue processing other files if one fails
+  save_failed_files_list: true
+  failed_files_log: "./failed_files.log"
+
+# Performance Tuning
+performance:
+  chunk_size_bytes: 8192
+  connection_pool_size: 10
+  enable_compression: true
+  prefetch_files: true
